@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../utils/api';
-import QuizSection from '../components/QuizSection'; 
 
 const MaterialDetail = () => {
   const { id } = useParams();
@@ -10,6 +9,7 @@ const MaterialDetail = () => {
   
   const [material, setMaterial] = useState(null);
   const [readers, setReaders] = useState([]);
+  const [quizResults, setQuizResults] = useState([]); // 🛠️ State rekap nilai kuis (Penyebab blank putih sebelumnya)
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -31,11 +31,21 @@ const MaterialDetail = () => {
 
         if (role === 'guru') {
           try {
+            // Tarik laporan pembaca materi
             const resReaders = await api.get(`/materials/${id}/readers`);
             const dataReaders = resReaders.data.data || resReaders.data;
             setReaders(Array.isArray(dataReaders) ? dataReaders : []);
           } catch (err) {
             console.log('Gagal menarik data pembaca', err);
+          }
+
+          try {
+            // 🛠️ Tarik rekap nilai kuis siswa berdasarkan material ID
+            const resQuizResults = await api.get(`/quizzes/results/${id}`);
+            const dataQuizResults = resQuizResults.data.data || resQuizResults.data;
+            setQuizResults(Array.isArray(dataQuizResults) ? dataQuizResults : []);
+          } catch (err) {
+            console.log('Gagal menarik rekap nilai kuis', err);
           }
         }
         setLoading(false);
@@ -70,7 +80,6 @@ const MaterialDetail = () => {
     );
   }
 
-  // Handle variasi nama kolom dari database (snake_case vs camelCase)
   const videoUrl = material.video_url || material.videoUrl;
   const fileUrl = material.file_url || material.fileUrl;
 
@@ -97,7 +106,6 @@ const MaterialDetail = () => {
             {material.description}
           </article>
 
-          {/* 🎥 Embed Video YouTube */}
           {videoUrl && (
             <div className="mb-8 flex flex-col gap-2">
               <span className="text-sm font-bold text-gray-500 uppercase tracking-wider">
@@ -115,7 +123,6 @@ const MaterialDetail = () => {
             </div>
           )}
 
-          {/* 📄 Embed PDF Google Drive */}
           {fileUrl && (
             <div className="mb-8 flex flex-col gap-2">
               <span className="text-sm font-bold text-gray-500 uppercase tracking-wider">
@@ -132,7 +139,6 @@ const MaterialDetail = () => {
           )}
         </section>
 
-        {/* Akses Kuis Khusus Siswa */}
         {role === 'siswa' && (
           <div className="mt-8 bg-white p-6 rounded-2xl shadow-sm border-t-4 border-yellow-400 flex flex-col md:flex-row items-center justify-between gap-4">
             <div>
@@ -148,7 +154,6 @@ const MaterialDetail = () => {
           </div>
         )}
 
-        {/* Laporan Pembaca Khusus Guru */}
         {role === 'guru' && (
           <section className="mt-8 bg-white p-6 md:p-8 rounded-2xl shadow-sm border-t-4 border-blue-900">
             <h3 className="text-lg font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">
@@ -188,43 +193,43 @@ const MaterialDetail = () => {
         )}
 
         {role === 'guru' && (
-  <section className="mt-8 bg-white p-6 md:p-8 rounded-2xl shadow-sm border-t-4 border-yellow-400">
-    <h3 className="text-lg font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">
-      <i className="fa-solid fa-award mr-2 text-yellow-600"></i> Rekap Nilai Kuis Siswa
-    </h3>
-    
-    {quizResults.length === 0 ? (
-      <p className="text-gray-500 italic">Belum ada siswa yang mengumpulkan kuis ini.</p>
-    ) : (
-      <div className="overflow-x-auto rounded-xl border border-gray-100">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-yellow-500 text-white">
-              <th className="p-4 font-semibold text-sm">Nama Siswa</th>
-              <th className="p-4 font-semibold text-sm">Nilai (Skor)</th>
-              <th className="p-4 font-semibold text-sm">Waktu Pengumpulan</th>
-            </tr>
-          </thead>
-          <tbody>
-            {quizResults.map((item, idx) => (
-              <tr key={idx} className="border-b border-gray-100 hover:bg-yellow-50/50">
-                <td className="p-4 font-medium text-gray-700 text-sm">{item.nama_siswa}</td>
-                <td className="p-4 font-bold text-blue-900 text-sm">
-                  <span className={`px-2.5 py-1 rounded-full text-xs ${item.score >= 75 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                    {item.score}
-                  </span>
-                </td>
-                <td className="p-4 text-gray-500 text-sm">
-                  {new Date(item.submitted_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-  </section>
-)}
+          <section className="mt-8 bg-white p-6 md:p-8 rounded-2xl shadow-sm border-t-4 border-yellow-400">
+            <h3 className="text-lg font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">
+              <i className="fa-solid fa-award mr-2 text-yellow-600"></i> Rekap Nilai Kuis Siswa
+            </h3>
+            
+            {quizResults.length === 0 ? (
+              <p className="text-gray-500 italic">Belum ada siswa yang mengumpulkan kuis ini.</p>
+            ) : (
+              <div className="overflow-x-auto rounded-xl border border-gray-100">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-yellow-500 text-white">
+                      <th className="p-4 font-semibold text-sm">Nama Siswa</th>
+                      <th className="p-4 font-semibold text-sm">Nilai (Skor)</th>
+                      <th className="p-4 font-semibold text-sm">Waktu Pengumpulan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {quizResults.map((item, idx) => (
+                      <tr key={idx} className="border-b border-gray-100 hover:bg-yellow-50/50">
+                        <td className="p-4 font-medium text-gray-700 text-sm">{item.nama_siswa}</td>
+                        <td className="p-4 font-bold text-blue-900 text-sm">
+                          <span className={`px-2.5 py-1 rounded-full text-xs ${item.score >= 75 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                            {item.score}
+                          </span>
+                        </td>
+                        <td className="p-4 text-gray-500 text-sm">
+                          {new Date(item.submitted_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
 
       </div>
     </main>
