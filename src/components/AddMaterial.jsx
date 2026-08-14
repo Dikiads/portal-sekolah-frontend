@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import Swal from 'sweetalert2';
 import api from '../utils/api';
 
 const AddMaterial = ({ onMaterialAdded }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [fileUrl, setFileUrl] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
   
-  // State Kelas & Mapel
   const [classId, setClassId] = useState('');
   const [classList, setClassList] = useState([]);
   
@@ -14,24 +15,19 @@ const AddMaterial = ({ onMaterialAdded }) => {
   const [subjectList, setSubjectList] = useState([]);
 
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState(null);
 
-  // Ambil daftar Kelas dan Mata Pelajaran saat form dimuat
   useEffect(() => {
     const fetchOptions = async () => {
       try {
-        // 1. Ambil Kelas
         const resClasses = await api.get('/classes');
         const classesData = resClasses.data.data || resClasses.data;
         setClassList(Array.isArray(classesData) ? classesData : []);
         if (classesData.length > 0) setClassId(classesData[0].id);
 
-        // 2. Ambil Mata Pelajaran (Endpoint baru yang kita buat di backend)
         const resSubjects = await api.get('/subjects');
         const subjectsData = resSubjects.data.data || resSubjects.data;
         setSubjectList(Array.isArray(subjectsData) ? subjectsData : []);
         if (subjectsData.length > 0) setSubjectId(subjectsData[0].id);
-
       } catch (err) {
         console.error('Gagal memuat data opsi form materi', err);
       }
@@ -39,38 +35,64 @@ const AddMaterial = ({ onMaterialAdded }) => {
     fetchOptions();
   }, []);
 
+  const formatDriveLink = (url) => {
+    if (!url) return '';
+    if (url.includes('/view')) {
+      return url.replace(/\/view.*$/, '/preview');
+    }
+    return url;
+  };
+
+  const formatYouTubeLink = (url) => {
+    if (!url) return '';
+    if (url.includes('watch?v=')) {
+      return url.replace('watch?v=', 'embed/');
+    } else if (url.includes('youtu.be/')) {
+      return url.replace('youtu.be/', 'www.youtube.com/embed/');
+    }
+    return url;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage(null);
 
     if (!classId || !subjectId) {
-      setMessage({ type: 'error', text: 'Kelas dan Mata Pelajaran wajib dipilih!' });
+      Swal.fire('Peringatan', 'Kelas dan Mata Pelajaran wajib dipilih!', 'warning');
       setLoading(false);
       return;
     }
 
     try {
-      // Kirim data lengkap beserta subjectId ke backend
+      const formattedFile = formatDriveLink(fileUrl);
+      const formattedVideo = formatYouTubeLink(videoUrl);
+
       await api.post('/materials', { 
         classId, 
-        subjectId, // 🛠️ Tambahan mata pelajaran
+        subjectId, 
         title, 
         description, 
-        fileUrl 
+        fileUrl: formattedFile,
+        videoUrl: formattedVideo
       });
       
-      setMessage({ type: 'success', text: 'Materi berhasil ditambahkan!' });
-      
+      Swal.fire({
+        icon: 'success',
+        title: 'Berhasil!',
+        text: 'Materi berhasil ditambahkan!',
+        timer: 2000,
+        showConfirmButton: false
+      });
+
       setTitle('');
       setDescription('');
       setFileUrl('');
+      setVideoUrl('');
       
       if (onMaterialAdded) onMaterialAdded();
-      
     } catch (err) {
       const errorMsg = err.response?.data?.message || 'Gagal menambahkan materi.';
-      setMessage({ type: 'error', text: errorMsg });
+      Swal.fire('Gagal', errorMsg, 'error');
     } finally {
       setLoading(false);
     }
@@ -78,17 +100,12 @@ const AddMaterial = ({ onMaterialAdded }) => {
 
   return (
     <section className="bg-white p-6 md:p-8 rounded-2xl shadow-sm mb-8 border-t-4 border-blue-900">
-      <h3 className="text-xl font-bold text-blue-900 mb-6">Posting Materi Baru</h3>
-      
-      {message && (
-        <div className={`p-4 rounded-lg mb-6 text-sm font-semibold ${message.type === 'error' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
-          {message.type === 'error' ? '❌' : '✅'} {message.text}
-        </div>
-      )}
+      <h3 className="text-xl font-bold text-blue-900 mb-6">
+        <i className="fa-solid fa-pen-to-square mr-2"></i> Posting Materi Baru
+      </h3>
 
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          {/* Pilihan Kelas */}
           <fieldset className="border-none p-0">
             <label className="block text-gray-700 text-sm font-bold mb-2">Target Kelas</label>
             <select 
@@ -105,7 +122,6 @@ const AddMaterial = ({ onMaterialAdded }) => {
             </select>
           </fieldset>
 
-          {/* Pilihan Mata Pelajaran */}
           <fieldset className="border-none p-0">
             <label className="block text-gray-700 text-sm font-bold mb-2">Mata Pelajaran</label>
             <select 
@@ -140,12 +156,23 @@ const AddMaterial = ({ onMaterialAdded }) => {
         </fieldset>
 
         <fieldset className="border-none p-0 mb-4">
-          <label className="block text-gray-700 text-sm font-bold mb-2">URL Lampiran File (Opsional)</label>
+          <label className="block text-gray-700 text-sm font-bold mb-2">URL Lampiran Dokumen PDF / Google Drive (Opsional)</label>
           <input 
             type="url" 
             value={fileUrl} 
             onChange={(e) => setFileUrl(e.target.value)}
-            placeholder="Link Google Drive / Dokumen..."
+            placeholder="https://drive.google.com/file/d/.../view"
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          />
+        </fieldset>
+
+        <fieldset className="border-none p-0 mb-4">
+          <label className="block text-gray-700 text-sm font-bold mb-2">URL Video YouTube (Opsional)</label>
+          <input 
+            type="url" 
+            value={videoUrl} 
+            onChange={(e) => setVideoUrl(e.target.value)}
+            placeholder="https://www.youtube.com/watch?v=..."
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           />
         </fieldset>
@@ -167,7 +194,7 @@ const AddMaterial = ({ onMaterialAdded }) => {
           disabled={loading}
           className="w-full md:w-auto px-8 py-3 bg-blue-900 text-white rounded-lg font-bold hover:bg-blue-800 transition-colors shadow-md disabled:opacity-50"
         >
-          {loading ? 'Mengirim...' : 'Posting Materi'}
+          <i className="fa-solid fa-cloud-arrow-up mr-2"></i> {loading ? 'Mengirim...' : 'Posting Materi'}
         </button>
       </form>
     </section>

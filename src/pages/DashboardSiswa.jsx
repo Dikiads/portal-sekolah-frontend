@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import MaterialList from '../components/MaterialList';
 import StudentAttendance from '../components/StudentAttendance';
 import api from '../utils/api';
@@ -78,23 +79,33 @@ const DashboardSiswa = () => {
   }, [studentClassId, nama]);
 
   const handleLogout = () => {
-    if(window.confirm('Apakah Anda yakin ingin keluar?')) {
-      localStorage.clear();
-      navigate('/login');
-    }
+    Swal.fire({
+      title: 'Keluar Aplikasi?',
+      text: 'Apakah Anda yakin ingin keluar dari akun ini?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#1e3a8a',
+      cancelButtonColor: '#dc2626',
+      confirmButtonText: 'Ya, Keluar',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        localStorage.clear();
+        navigate('/login');
+      }
+    });
   };
 
   const studentMenuItems = [
-    { id: 'utama', label: 'Dashboard', icon: '🏠' },
-    { id: 'materi', label: 'Materi', icon: '📖' },
-    { id: 'absen', label: 'Absensi', icon: '📝' },
+    { id: 'utama', label: 'Dashboard', icon: 'fa-solid fa-house' },
+    { id: 'materi', label: 'Materi', icon: 'fa-solid fa-book-open' },
+    { id: 'absen', label: 'Absensi', icon: 'fa-solid fa-clipboard-user' },
   ];
 
   return (
     <main className="min-h-screen bg-gray-50 pb-24 md:pb-10 p-4 md:p-10 font-sans">
       <div className="max-w-6xl mx-auto">
         
-        {/* Header */}
         <header className="bg-white p-6 md:p-8 rounded-2xl border-t-8 border-yellow-400 shadow-md mb-6 md:mb-8 flex justify-between items-center">
           <div>
             <h2 className="text-xl md:text-3xl font-bold text-blue-900 mb-1 md:mb-2">Halo, {nama}!</h2>
@@ -102,16 +113,14 @@ const DashboardSiswa = () => {
           </div>
           <button 
             onClick={handleLogout}
-            className="hidden md:block px-4 py-2 bg-red-600 text-white rounded-lg font-bold text-sm hover:bg-red-700 transition-all shadow"
+            className="hidden md:flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg font-bold text-sm hover:bg-red-700 transition-all shadow"
           >
-            Logout
+            <i className="fa-solid fa-right-from-bracket"></i> Logout
           </button>
         </header>
 
-        {/* Layout Utama */}
         <div className="flex flex-col md:flex-row gap-8">
           
-          {/* Sidebar Desktop (Hidden di HP) */}
           <aside className="hidden md:flex md:w-1/4 bg-white p-6 rounded-2xl shadow-sm h-fit border-l-4 border-blue-900 flex-col justify-between">
             <div>
               <h3 className="text-lg font-bold text-gray-700 mb-4 pb-2 border-b border-gray-100">Menu Navigasi</h3>
@@ -120,22 +129,21 @@ const DashboardSiswa = () => {
                   <button 
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`text-left px-4 py-3 rounded-lg font-semibold transition-all ${activeTab === item.id ? 'bg-blue-900 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={`text-left px-4 py-3 rounded-lg font-semibold transition-all flex items-center gap-3 ${activeTab === item.id ? 'bg-blue-900 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}
                   >
-                    {item.icon} {item.label}
+                    <i className={`${item.icon} w-5 text-center`}></i> {item.label}
                   </button>
                 ))}
               </nav>
             </div>
             <button 
               onClick={handleLogout}
-              className="mt-8 text-left px-4 py-3 rounded-lg font-bold text-red-600 hover:bg-red-50 transition-all border border-red-100"
+              className="mt-8 text-left px-4 py-3 rounded-lg font-bold text-red-600 hover:bg-red-50 transition-all border border-red-100 flex items-center gap-3"
             >
-              🚪 Keluar (Logout)
+              <i className="fa-solid fa-right-from-bracket w-5 text-center"></i> Keluar (Logout)
             </button>
           </aside>
 
-          {/* Konten Utama */}
           <section className="w-full md:w-3/4">
             {activeTab === 'utama' && (
               <div className="flex flex-col gap-6">
@@ -145,14 +153,14 @@ const DashboardSiswa = () => {
                       <p className="text-sm font-semibold text-gray-500">Kehadiran (Hadir)</p>
                       <h4 className="text-3xl font-bold text-blue-900 mt-1">{loadingStats ? '...' : `${summary.totalHadir} Kali`}</h4>
                     </div>
-                    <div className="bg-blue-50 p-4 rounded-xl text-2xl">✅</div>
+                    <div className="bg-blue-50 p-4 rounded-xl text-2xl text-blue-900"><i className="fa-solid fa-circle-check"></i></div>
                   </div>
                   <div className="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-yellow-400 flex items-center justify-between">
                     <div>
                       <p className="text-sm font-semibold text-gray-500">Materi Selesai Dibaca</p>
                       <h4 className="text-3xl font-bold text-gray-800 mt-1">{loadingStats ? '...' : `${summary.readMaterials.length} / ${summary.totalMaterialsCount}`}</h4>
                     </div>
-                    <div className="bg-yellow-50 p-4 rounded-xl text-2xl">📖</div>
+                    <div className="bg-yellow-50 p-4 rounded-xl text-2xl text-yellow-600"><i className="fa-solid fa-book-open-reader"></i></div>
                   </div>
                 </div>
 
@@ -186,7 +194,7 @@ const DashboardSiswa = () => {
                     <ul className="divide-y divide-gray-100">
                       {summary.readMaterials.map((mat, idx) => (
                         <li key={mat.id || idx} className="py-3 flex justify-between items-center">
-                          <span className="text-sm font-semibold text-gray-700">📌 {mat.title}</span>
+                          <span className="text-sm font-semibold text-gray-700"><i className="fa-solid fa-bookmark text-blue-900 mr-2"></i> {mat.title}</span>
                           <span className="text-xs bg-green-100 text-green-800 px-2.5 py-1 rounded-full font-bold">Selesai</span>
                         </li>
                       ))}
@@ -207,7 +215,6 @@ const DashboardSiswa = () => {
         </div>
       </div>
 
-      {/* 📱 MOBILE BOTTOM NAVIGATION BAR */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg flex justify-around items-center py-2 px-1 z-50">
         {studentMenuItems.map((item) => (
           <button
@@ -217,7 +224,7 @@ const DashboardSiswa = () => {
               activeTab === item.id ? 'text-blue-900 scale-105' : 'text-gray-400 hover:text-gray-600'
             }`}
           >
-            <span className="text-xl mb-0.5">{item.icon}</span>
+            <i className={`${item.icon} text-xl mb-0.5`}></i>
             <span>{item.label}</span>
           </button>
         ))}
@@ -225,7 +232,7 @@ const DashboardSiswa = () => {
           onClick={handleLogout}
           className="flex flex-col items-center justify-center w-full py-1 text-xs font-semibold text-red-500"
         >
-          <span className="text-xl mb-0.5">🚪</span>
+          <i className="fa-solid fa-right-from-bracket text-xl mb-0.5"></i>
           <span>Keluar</span>
         </button>
       </div>

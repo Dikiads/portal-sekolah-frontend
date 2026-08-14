@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import AddMaterial from '../components/AddMaterial';
 import MaterialList from '../components/MaterialList';
 import AttendanceList from '../components/AttendanceList';
@@ -73,10 +74,21 @@ const DashboardGuru = () => {
   }, [selectedClassForStats]);
 
   const handleLogout = () => {
-    if(window.confirm('Apakah Anda yakin ingin keluar?')) {
-      localStorage.clear();
-      navigate('/login');
-    }
+    Swal.fire({
+      title: 'Keluar Aplikasi?',
+      text: 'Apakah Anda yakin ingin keluar dari akun ini?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#1e3a8a',
+      cancelButtonColor: '#dc2626',
+      confirmButtonText: 'Ya, Keluar',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        localStorage.clear();
+        navigate('/login');
+      }
+    });
   };
 
   const handleMaterialAdded = () => {
@@ -84,21 +96,19 @@ const DashboardGuru = () => {
     setActiveTab('list-materi');
   };
 
-  // Daftar menu untuk navigasi (digunakan bersama untuk Sidebar Desktop & Bottom Nav Mobile)
   const menuItems = [
-    { id: 'utama', label: 'Dashboard', icon: '🏠' },
-    { id: 'buat-materi', label: 'Buat Materi', icon: '✍️' },
-    { id: 'list-materi', label: 'Materi', icon: '📚' },
-    { id: 'buat-kuis', label: 'Kuis', icon: '🧠' },
-    { id: 'input-absen', label: 'Input Absen', icon: '📝' },
-    { id: 'absen', label: 'Rekap', icon: '📊' },
+    { id: 'utama', label: 'Dashboard', icon: 'fa-solid fa-house' },
+    { id: 'buat-materi', label: 'Buat Materi', icon: 'fa-solid fa-pen-nib' },
+    { id: 'list-materi', label: 'Materi', icon: 'fa-solid fa-book-open' },
+    { id: 'buat-kuis', label: 'Kuis', icon: 'fa-solid fa-brain' },
+    { id: 'input-absen', label: 'Input Absen', icon: 'fa-solid fa-clipboard-user' },
+    { id: 'absen', label: 'Rekap', icon: 'fa-solid fa-chart-pie' },
   ];
 
   return (
     <main className="min-h-screen bg-gray-50 pb-24 md:pb-10 p-4 md:p-10 font-sans">
       <div className="max-w-6xl mx-auto">
         
-        {/* Header */}
         <header className="bg-blue-900 text-white p-6 md:p-8 rounded-2xl border-l-8 border-yellow-400 shadow-lg mb-6 md:mb-8 flex justify-between items-center">
           <div>
             <h2 className="text-xl md:text-3xl font-bold mb-1 md:mb-2">Selamat datang, Guru {nama}!</h2>
@@ -106,16 +116,14 @@ const DashboardGuru = () => {
           </div>
           <button 
             onClick={handleLogout}
-            className="hidden md:block px-4 py-2 bg-red-600 text-white rounded-lg font-bold text-sm hover:bg-red-700 transition-all shadow"
+            className="hidden md:flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg font-bold text-sm hover:bg-red-700 transition-all shadow"
           >
-            Logout
+            <i className="fa-solid fa-right-from-bracket"></i> Logout
           </button>
         </header>
 
-        {/* Layout Utama */}
         <div className="flex flex-col md:flex-row gap-8">
           
-          {/* Sidebar khusus Desktop (Hidden di layar HP) */}
           <aside className="hidden md:flex md:w-1/4 bg-white p-6 rounded-2xl shadow-sm h-fit border-l-4 border-yellow-400 flex-col justify-between">
             <div>
               <h3 className="text-lg font-bold text-gray-700 mb-4 pb-2 border-b border-gray-100">Menu Navigasi</h3>
@@ -124,22 +132,21 @@ const DashboardGuru = () => {
                   <button 
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`text-left px-4 py-3 rounded-lg font-semibold transition-all ${activeTab === item.id ? 'bg-blue-900 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={`text-left px-4 py-3 rounded-lg font-semibold transition-all flex items-center gap-3 ${activeTab === item.id ? 'bg-blue-900 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}
                   >
-                    {item.icon} {item.label}
+                    <i className={`${item.icon} w-5 text-center`}></i> {item.label}
                   </button>
                 ))}
               </nav>
             </div>
             <button 
               onClick={handleLogout}
-              className="mt-8 text-left px-4 py-3 rounded-lg font-bold text-red-600 hover:bg-red-50 transition-all border border-red-100"
+              className="mt-8 text-left px-4 py-3 rounded-lg font-bold text-red-600 hover:bg-red-50 transition-all border border-red-100 flex items-center gap-3"
             >
-              🚪 Keluar (Logout)
+              <i className="fa-solid fa-right-from-bracket w-5 text-center"></i> Keluar (Logout)
             </button>
           </aside>
 
-          {/* Konten Utama */}
           <section className="w-full md:w-3/4">
             {activeTab === 'utama' && (
               <div className="flex flex-col gap-6">
@@ -149,14 +156,14 @@ const DashboardGuru = () => {
                       <p className="text-sm font-semibold text-gray-500">Total Kelas Terdaftar</p>
                       <h4 className="text-3xl font-bold text-blue-900 mt-1">{loadingStats ? '...' : stats.totalKelas} Kelas</h4>
                     </div>
-                    <div className="bg-blue-50 p-4 rounded-xl text-2xl">🏫</div>
+                    <div className="bg-blue-50 p-4 rounded-xl text-2xl text-blue-900"><i className="fa-solid fa-school"></i></div>
                   </div>
                   <div className="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-yellow-400 flex items-center justify-between">
                     <div>
                       <p className="text-sm font-semibold text-gray-500">Materi Diposting</p>
                       <h4 className="text-3xl font-bold text-gray-800 mt-1">{loadingStats ? '...' : stats.totalMateri} Topik</h4>
                     </div>
-                    <div className="bg-yellow-50 p-4 rounded-xl text-2xl">📖</div>
+                    <div className="bg-yellow-50 p-4 rounded-xl text-2xl text-yellow-600"><i className="fa-solid fa-book-bookmark"></i></div>
                   </div>
                 </div>
 
@@ -213,7 +220,6 @@ const DashboardGuru = () => {
         </div>
       </div>
 
-      {/* 📱 MOBILE BOTTOM NAVIGATION BAR (Hanya muncul di HP / layar kecil) */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg flex justify-around items-center py-2 px-1 z-50">
         {menuItems.map((item) => (
           <button
@@ -223,16 +229,15 @@ const DashboardGuru = () => {
               activeTab === item.id ? 'text-blue-900 scale-105' : 'text-gray-400 hover:text-gray-600'
             }`}
           >
-            <span className="text-lg mb-0.5">{item.icon}</span>
+            <i className={`${item.icon} text-lg mb-0.5`}></i>
             <span className="truncate w-full text-center">{item.label}</span>
           </button>
         ))}
-        {/* Tombol Logout khusus Mobile */}
         <button
           onClick={handleLogout}
           className="flex flex-col items-center justify-center w-full py-1 text-[10px] font-semibold text-red-500"
         >
-          <span className="text-lg mb-0.5">🚪</span>
+          <i className="fa-solid fa-right-from-bracket text-lg mb-0.5"></i>
           <span>Keluar</span>
         </button>
       </div>
