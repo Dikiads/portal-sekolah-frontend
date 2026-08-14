@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Buat instance axios dengan base URL backend kamu
 const api = axios.create({
-  baseURL: 'http://localhost:3000/api/v1', 
+  baseURL: process.env.REACT_APP_API_URL || 'https://portal-sekolah-backend-production.up.railway.app/api/v1',
 });
 
 // Interceptor: Otomatis jalankan ini sebelum request dikirim
