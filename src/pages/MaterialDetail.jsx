@@ -187,6 +187,45 @@ const MaterialDetail = () => {
           </section>
         )}
 
+        {role === 'guru' && (
+  <section className="mt-8 bg-white p-6 md:p-8 rounded-2xl shadow-sm border-t-4 border-yellow-400">
+    <h3 className="text-lg font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">
+      <i className="fa-solid fa-award mr-2 text-yellow-600"></i> Rekap Nilai Kuis Siswa
+    </h3>
+    
+    {quizResults.length === 0 ? (
+      <p className="text-gray-500 italic">Belum ada siswa yang mengumpulkan kuis ini.</p>
+    ) : (
+      <div className="overflow-x-auto rounded-xl border border-gray-100">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-yellow-500 text-white">
+              <th className="p-4 font-semibold text-sm">Nama Siswa</th>
+              <th className="p-4 font-semibold text-sm">Nilai (Skor)</th>
+              <th className="p-4 font-semibold text-sm">Waktu Pengumpulan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {quizResults.map((item, idx) => (
+              <tr key={idx} className="border-b border-gray-100 hover:bg-yellow-50/50">
+                <td className="p-4 font-medium text-gray-700 text-sm">{item.nama_siswa}</td>
+                <td className="p-4 font-bold text-blue-900 text-sm">
+                  <span className={`px-2.5 py-1 rounded-full text-xs ${item.score >= 75 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                    {item.score}
+                  </span>
+                </td>
+                <td className="p-4 text-gray-500 text-sm">
+                  {new Date(item.submitted_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+)}
+
       </div>
     </main>
   );
